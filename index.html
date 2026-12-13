@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<script async src="https://www.googletagmanager.com/gtm.js?id=G-8DNW7158EB"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+	</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KiryChan's Home</title>
+	<base target="_blank">
+    <style>
+        /* GitHub Dark Default 风格变量 */
+        :root {
+            --bg-canvas: #0d1117;          /* 主背景色 */
+            --bg-sidebar: #010409;         /* 侧边栏深色背景 */
+            --bg-card: #161b22;            /* 卡片/区块背景 */
+            --bg-card-hover: #1f242c;      /* 悬停背景 */
+            --border-default: #30363d;     /* 分割线与边框颜色 */
+            --text-primary: #e6edf3;       /* 主要文字颜色 */
+            --text-secondary: #8b949e;     /* 次要文字颜色 */
+            --accent-blue: #58a6ff;        /* 链接高亮蓝 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 主容器：左右分栏，对应草图的竖直分割线 */
+        .layout-container {
+            display: flex;
+            height: 100vh;      /* 修改：锁定为一屏高度 */
+            overflow: hidden;   /* 新增：防止内容撑出滚动条 */
+        }
+
+        /* ================= 左侧边栏 (A + D) ================= */
+		.sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-default);
+            padding: 36px 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;          /* 新增：极端矮屏下允许侧边栏内部滚动，防止标签被截断 */
+            scrollbar-width: none;     /* Firefox 隐藏滚动条保持美观 */
+        }
+
+        .sidebar::-webkit-scrollbar {
+            display: none;             /* Chrome/Edge 隐藏滚动条 */
+        }
+
+        /* A 区域：头像与用户名 */
+        .area-a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 42px;
+        }
+
+        .avatar-box {
+            width: 140px;
+            height: 140px;
+            border-radius: 20px; /* 对应草图中的圆角矩形 */
+            border: 2px solid var(--border-default);
+            background-color: var(--bg-card);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(1, 4, 9, 0.8);
+            transition: border-color 0.2s ease;
+        }
+
+        .avatar-box:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .username {
+            margin-top: 16px;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.3px;
+        }
+
+        /* D 区域：5组个人其他服务链接（浮起效果 + 5种不同背景色） */
+		.area-d {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px; /* 新增：强制保留与下方时间组件的最小安全间隔 */
+        }
+
+        .service-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
+            border-radius: 999px; /* 胶囊圆角，对应草图中的黑条形状 */
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+            transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                        box-shadow 0.22s ease, 
+                        filter 0.22s ease;
+        }
+
+        /* 浮起交互效果 */
+        .service-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55);
+            filter: brightness(1.1);
+        }
+
+        .service-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* 5组 GitHub 风格不同配色 */
+        .srv-color-1 { background: linear-gradient(135deg, #1f6feb, #1158c7); } /* GitHub 经典蓝 */
+        .srv-color-2 { background: linear-gradient(135deg, #bf3989, #99286e); } /* GitHub 仓库绿 */   
+        .srv-color-3 { background: linear-gradient(135deg, #8957e5, #6e40c9); } /* GitHub 合并紫 */
+        .srv-color-4 { background: linear-gradient(135deg, #da3633, #b62324); } /* GitHub 警示琥珀橙 */   
+        .srv-color-5 { background: linear-gradient(135deg, #d29922, #b07d14); } /* GitHub 珊瑚红 */
+        .srv-color-6 { background: linear-gradient(135deg, #1b7c83, #136066); } /* GitHub 青碧绿 */
+
+
+        /* ================= 右侧主内容区 (B + C) ================= */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0; /* 防止网格撑破 flex 容器 */
+        }
+
+        /* B 区域：占据右侧上方主要空间 */
+		.area-b {
+            flex: 1;
+            min-height: 0;
+            padding: 20px 40px;    /* 左右 40px，与下方 area-c 严格对齐 */
+            border-bottom: 1px solid var(--border-default);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+		.banner-wrapper {
+            width: 100%;           /* 核心：左右撑满，与下方友链外框完全对齐 */
+            height: 100%;          /* 核心：上下撑满释放出来的全部高度 */
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 双图重叠定位，默认隐藏 */
+		.banner-wrapper img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* 绝对居中：左右贴边，上下居中 */
+            width: 100%;                      /* 强制左右 100% 撑满容器 */
+            height: auto;                     /* 高度随原图比例自适应（删掉了原本的 max-height: 100%） */
+            display: block;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        /* 带有 active 类的图片平滑浮现 */
+        .banner-wrapper img.active {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        /* C 区域：紧凑贴合内容，把大面积空间让给 B 区域 */
+		.area-c {
+            flex-shrink: 0;
+            padding: 16px 40px 20px; /* 左右同样保持 40px，确保红线位置上下严丝合缝 */
+        }
+		
+		.links-grid {
+			display: grid;
+			grid-template-columns: repeat(6, 1fr);
+			gap: 10px 14px;          /* 行间距改为 10px，列间距保持 14px */
+		}
+
+        .friend-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 12px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.18s ease;
+        }
+
+        .friend-link:hover {
+            background-color: var(--bg-card-hover);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        /* 响应式适配：防止屏幕较窄时每行6个过于拥挤 */
+        @media (max-width: 1200px) {
+            .links-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+		@media (max-width: 768px) {
+            .layout-container {
+                flex-direction: column;
+                height: auto;        /* 恢复自适应高度，允许整体上下滑动 */
+                overflow: visible;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-default);
+                padding: 24px 20px;
+            }
+            .time-widget {
+                margin-top: 8px;     /* 配合 area-d 的 24px，保持舒适间距 */
+                /* 如果你希望横向变窄切换成单列后直接隐藏时间组件，取消下面这行的注释即可： */
+                /* display: none; */
+            }
+            .area-b, .area-c {
+                padding: 20px;
+            }
+			.banner-wrapper {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16 / 10; /* 补回：仅在竖屏模式下用 16:10 撑起容器高度 */
+            }
+            .links-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+		
+		/* 左下角时间小组件 */
+        .time-widget {
+            margin-top: auto; /* 自动贴合侧边栏底部 */
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: 10px;
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            user-select: none;
+        }
+
+        .time-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .time-main {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums; /* 等宽数字，防止分钟跳动时偏移 */
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .time-ampm {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            letter-spacing: 0.5px;
+        }
+
+        .date-row {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+        }
+		
+		/* ================= 纵向高度自适应降级策略 ================= */
+
+        /* 阶段 1：窗口高度较矮（<= 720px）时，先收紧上下间距与头像尺寸，保住时间组件与安全间隔 */
+        @media (max-height: 770px) and (min-width: 769px) {
+            .sidebar {
+                padding: 20px 24px;
+            }
+            .area-a {
+                margin-bottom: 20px;
+            }
+            .avatar-box {
+                width: 100px;
+                height: 100px;
+                border-radius: 16px;
+            }
+            .username {
+                margin-top: 10px;
+                font-size: 18px;
+            }
+            .area-d {
+                gap: 10px;
+            }
+            .service-btn {
+                height: 38px;
+                font-size: 13px;
+            }
+            .time-widget {
+                margin-top: 20px; /* 强制保留与上方按钮的最小安全间隔 */
+                padding: 10px 12px;
+            }
+            .time-main {
+                font-size: 26px;
+            }
+        }
+
+        /* 阶段 2：高度进一步降低（<= 620px），即将贴近按钮前隐藏时间小组件 */
+        @media (max-height: 67	0px) and (min-width: 769px) {
+            .time-widget {
+                display: none;
+            }
+        }
+
+        /* 阶段 3：极端扁平窗口（<= 500px），启用超紧凑模式 + 内部可滚动，确保 5 个标签永远完整可达 */
+        @media (max-height: 500px) and (min-width: 769px) {
+            .sidebar {
+                padding: 14px 20px;
+            }
+            .area-a {
+                flex-direction: row; /* 头像与名字改为横向并排，大幅节省纵向高度 */
+                justify-content: center;
+                gap: 12px;
+                margin-bottom: 14px;
+            }
+            .avatar-box {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+            }
+            .username {
+                margin-top: 0;
+                font-size: 16px;
+            }
+            .area-d {
+                gap: 8px;
+            }
+            .service-btn {
+                height: 34px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="layout-container">
+        <!-- 左侧边栏 -->
+        <aside class="sidebar">
+            <!-- A 区域：头像与用户名 -->
+            <div class="area-a">
+                <div class="avatar-box">
+                    <img src="./res/img/head.jpg" alt="User Avatar">
+                </div>
+                <div class="username">KiryChan_Official</div>
+            </div>
+
+            <!-- D 区域：5组个人服务链接 -->
+            <nav class="area-d">
+                <a href="https://kiry.cc/notion" class="service-btn srv-color-1">Notion主页</a>
+                <a href="https://kiry.cc/workplan" class="service-btn srv-color-4">排班计划</a>
+                <a href="https://kiry.cc/bilibili" class="service-btn srv-color-2">哔哩哔哩</a>
+                <a href="https://kiry.cc/douyin" class="service-btn srv-color-3">抖音</a>
+                <a href="https://kiry.cc/twitter" class="service-btn srv-color-5">X（原Twitter）</a>
+                <a href="https://kiry.cc/github" class="service-btn srv-color-6">Github</a>
+            </nav>
+			
+			<!-- 左下角时间小组件 -->
+            <div class="time-widget">
+                <div class="time-row">
+                    <span class="time-main" id="clock-time">--:--</span>
+                    <span class="time-ampm" id="clock-ampm">--</span>
+                </div>
+                <div class="date-row" id="clock-date">---- -- -- ----</div>
+            </div>
+        </aside>
+
+        <!-- 右侧主内容区 -->
+        <main class="main-content">
+            <!-- B 区域：图像展示区（后续扩展为轮播图） -->
+            <section class="area-b">
+                <div class="banner-wrapper">
+                    <img id="banner-img-1" class="active" src="./res/img/picbg.jpg" alt="Banner 1">
+                    <img id="banner-img-2" src="" alt="Banner 2">
+                </div>
+            </section>
+
+            <!-- C 区域：友情链接区（6列 x 3行 = 18组） -->
+            <section class="area-c">
+                <div class="links-grid">
+                    <!-- 第 1 行 -->
+                    <a href="https://www.miyoushe.com/ys/" class="friend-link">米游社（原神）</a>
+                    <a href="https://www.miyoushe.com/sr/" class="friend-link">米游社（星穹铁道）</a>
+                    <a href="https://www.miyoushe.com/zzz/" class="friend-link">米游社（绝区零）</a>
+                    <a href="https://act.mihoyo.com/ys/app/interactive-map/index.html" class="friend-link">提瓦特大地图</a>
+                    <a href="https://pay.mihoyo.com/" class="friend-link">米哈游支付中心</a>
+                    <a href="https://ad.kirychan.com/" class="friend-link">个人广告拦截分流规则</a>
+
+                    <!-- 第 2 行 -->
+                    <a href="https://cli.im/" class="friend-link">草料二维码生成器</a>
+                    <a href="https://dash.cloudflare.com/" class="friend-link">CloudFlare</a>
+                    <a href="https://github.com/" class="friend-link">GitHub</a>
+                    <a href="https://test.ustc.edu.cn/" class="friend-link">中国科学技术大学测速网站</a>
+                    <a href="https://crdroid.net/guacamole/12" class="friend-link">CrdRoid OnePlus 7 Pro</a>
+                    <a href="https://iconscout.com/" class="friend-link">iconscout</a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        (() => {
+            // 随机背景轮播
+            const API_URL = "https://storage.kirychan.com/random?type=img&dir=bgPictures&orientation=landscape";
+            const INTERVAL = 10000;
+
+            const bannerImages = [
+                document.getElementById("banner-img-1"),
+                document.getElementById("banner-img-2")
+            ];
+
+            let currentIndex = 0;
+            let imageLoading = false;
+
+            function fetchNextImage() {
+                // 上一张图片尚未加载完成时，不重复发起请求
+                if (imageLoading) return;
+
+                imageLoading = true;
+
+                const nextIndex = (currentIndex + 1) % bannerImages.length;
+                const nextImage = bannerImages[nextIndex];
+                const separator = API_URL.includes("?") ? "&" : "?";
+                const requestUrl = `${API_URL}${separator}_t=${Date.now()}`;
+                const preloader = new Image();
+
+                preloader.decoding = "async";
+
+                preloader.onload = () => {
+                    nextImage.src = requestUrl;
+                    nextImage.classList.add("active");
+                    bannerImages[currentIndex].classList.remove("active");
+                    currentIndex = nextIndex;
+                    imageLoading = false;
+                };
+
+                preloader.onerror = () => {
+                    // 加载失败时保留当前图片，等待下一轮重试
+                    console.warn("随机图加载失败，保留当前画面");
+                    imageLoading = false;
+                };
+
+                preloader.src = requestUrl;
+            }
+
+            // 页面加载后立即尝试替换默认图片
+            fetchNextImage();
+
+            // 保持原有的 10 秒轮播间隔
+            window.setInterval(fetchNextImage, INTERVAL);
+        })();
+
+        (() => {
+            // 时间与日期显示
+            const timeEl = document.getElementById("clock-time");
+            const ampmEl = document.getElementById("clock-ampm");
+            const dateEl = document.getElementById("clock-date");
+
+            const weekdays = [
+                "星期日", "星期一", "星期二", "星期三",
+                "星期四", "星期五", "星期六"
+            ];
+
+            function updateClock() {
+                const now = new Date();
+                let hours = now.getHours();
+
+                const ampm = hours >= 12 ? "PM" : "AM";
+                hours = hours % 12 || 12;
+
+                const hh = String(hours).padStart(2, "0");
+                const mm = String(now.getMinutes()).padStart(2, "0");
+                const yyyy = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, "0");
+                const dd = String(now.getDate()).padStart(2, "0");
+                const weekday = weekdays[now.getDay()];
+
+                timeEl.textContent = `${hh}:${mm}`;
+                ampmEl.textContent = ampm;
+                dateEl.textContent = `${yyyy}-${month}-${dd} ${weekday}`;
+            }
+
+            // 保留原有行为：首次立即更新，之后每秒执行一次
+            updateClock();
+            window.setInterval(updateClock, 1000);
+        })();
+    </script>
+</body>
+</html>
